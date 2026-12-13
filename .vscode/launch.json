@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "SubTracker: Flask (отладка)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "flask",
+            "env": { "FLASK_APP": "app", "FLASK_DEBUG": "1" },
+            "args": ["run", "--no-debugger", "--no-reload"],
+            "jinja": true
+        },
+        {
+            "name": "SubTracker: заглушка API (без базы)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/dev/mock_api.py",
+            "jinja": true
+        }
+    ]
+}

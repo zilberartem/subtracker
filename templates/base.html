@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SubTracker{% endblock %}</title>
+    <meta name="theme-color" content="#14301f">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Навбар -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            {# На странице входа название — просто надпись, а не ссылка внутрь приложения #}
+            {% if request.endpoint == 'login' %}
+            <span class="navbar-brand"><img src="{{ url_for('static', filename='img/zucchini.svg') }}" class="brand-icon" alt=""> SubTracker</span>
+            {% else %}
+            <a class="navbar-brand" href="/"><img src="{{ url_for('static', filename='img/zucchini.svg') }}" class="brand-icon" alt=""> SubTracker</a>
+            {% endif %}
+            {# На странице входа меню и кнопка «Выйти» не нужны #}
+            {% if request.endpoint != 'login' %}
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                    aria-controls="navMenu" aria-expanded="false" aria-label="Открыть меню">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link{% if request.path == '/subscriptions' %} active{% endif %}" href="/subscriptions"{% if request.path == '/subscriptions' %} aria-current="page"{% endif %}>Подписки</a></li>
+                    <li class="nav-item"><a class="nav-link{% if request.path == '/dashboard' %} active{% endif %}" href="/dashboard"{% if request.path == '/dashboard' %} aria-current="page"{% endif %}>Дашборд</a></li>
+                    <li class="nav-item"><a class="nav-link{% if request.path == '/settings' %} active{% endif %}" href="/settings"{% if request.path == '/settings' %} aria-current="page"{% endif %}>Настройки</a></li>
+
+                    <!-- Уведомления -->
+                    <li class="nav-item dropdown ms-lg-3">
+                        <button type="button" class="btn btn-outline-light btn-sm position-relative" id="bellBtn"
+                                data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                aria-label="Уведомления">
+                            🔔
+                            <span id="bellBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-0 notif-menu">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                <strong>Уведомления</strong>
+                                <button type="button" class="btn btn-link btn-sm p-0" id="bellReadBtn">Прочитано</button>
+                            </div>
+                            <div id="bellList" class="notif-list"></div>
+                        </div>
+                    </li>
+
+                    <!-- Кнопка выхода -->
+                    <li class="nav-item ms-lg-2">
+                        <button type="button" class="btn btn-outline-danger btn-sm js-logout">Выйти</button>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Контент страницы -->
+    <main class="container mt-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Подвал -->
+    <footer class="text-center text-muted mt-5 mb-3">
+        <small><img src="{{ url_for('static', filename='img/zucchini.svg') }}" class="brand-icon" alt=""> Команда «Кабачок» — 2026</small>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <!-- Окно «Сколько раз вы пользовались?» (ежемесячный опрос и ручной ввод) -->
+    {% if request.endpoint != 'login' %}
+    <div class="modal fade" id="checkinModal" tabindex="-1" aria-labelledby="checkinTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <form class="modal-content" id="checkinForm" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="checkinTitle">Сколько раз вы пользовались?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small" id="checkinIntro">Укажите число использований за этот месяц. Пустое поле — оставить как есть.</p>
+                    <div id="checkinAlert" class="alert d-none" role="alert"></div>
+                    <div id="checkinList"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Позже</button>
+                    <button type="submit" class="btn btn-primary" id="checkinSaveBtn">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Если Bootstrap не загрузился (нет интернета), предупреждаем, а не оставляем «пустую» страницу
+        if (typeof bootstrap === 'undefined') {
+            document.addEventListener('DOMContentLoaded', function () {
+                var box = document.createElement('div');
+                box.className = 'alert alert-danger m-3';
+                box.id = 'libsBanner';
+                box.textContent = 'Не удалось загрузить библиотеки интерфейса (Bootstrap). Проверьте подключение к интернету и обновите страницу.';
+                document.body.prepend(box);
+            });
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/core.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

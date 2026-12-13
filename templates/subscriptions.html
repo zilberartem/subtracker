@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Мои подписки — SubTracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h1>Мои подписки</h1>
+    <div class="d-flex gap-2 flex-wrap justify-content-end">
+        <button type="button" class="btn btn-outline-primary" id="usageInputBtn">Ввести использование</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#subModal">
+            + Добавить подписку
+        </button>
+    </div>
+</div>
+<p class="text-muted mb-3" id="subsSummary"></p>
+
+<!-- Поиск и сортировка -->
+<div class="subs-toolbar" id="subsToolbar">
+    <input type="search" class="form-control" id="subSearch" placeholder="Поиск по названию или категории" aria-label="Поиск по названию или категории">
+    <select class="form-select" id="subSort" aria-label="Сортировка">
+        <option value="added">Сначала добавленные</option>
+        <option value="name">По названию (А–Я)</option>
+        <option value="monthly">Сначала дорогие (в месяц)</option>
+        <option value="payment">По ближайшей оплате</option>
+        <option value="usage">Меньше использований — выше</option>
+        <option value="perUse">Дороже одно использование — выше</option>
+    </select>
+</div>
+
+<!-- Сообщения об ошибках -->
+<div id="pageAlert" class="alert d-none" role="alert"></div>
+
+<!-- Таблица рисуется скриптом static/js/subscriptions.js из данных API -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle subs-table">
+        <thead class="table-dark">
+            <tr>
+                <th>Название</th>
+                <th>Категория</th>
+                <th>Сумма</th>
+                <th>Следующая оплата</th>
+                <th>Использований в месяц</th>
+                <th>Последнее использование</th>
+                <th>Цена за использование</th>
+                <th class="text-end">Действия</th>
+            </tr>
+        </thead>
+        <tbody id="subsBody">
+            <tr><td colspan="8" class="text-center text-muted py-4">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Загрузка…
+            </td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Подтверждение удаления -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteTitle">Удалить подписку?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">Подписка <strong id="deleteName"></strong> будет удалена вместе с историей использования.</p>
+                <p class="text-muted small mb-0">Это действие нельзя отменить.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-danger" id="deleteConfirmBtn">Удалить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Окно добавления / изменения подписки -->
+<div class="modal fade" id="subModal" tabindex="-1" aria-labelledby="subModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content needs-validation" id="subForm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="subModalTitle">Добавить подписку</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <div id="formAlert" class="alert d-none" role="alert"></div>
+                <input type="hidden" id="subId">
+
+                <div class="mb-3">
+                    <label class="form-label" for="subName">Название</label>
+                    <input type="text" class="form-control" id="subName" name="name" placeholder="Netflix"
+                           maxlength="100" required>
+                    <div class="invalid-feedback">Укажите название.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="subCategory">Категория</label>
+                    <select class="form-select" id="subCategory" name="category" required>
+                        <option>Развлечения</option>
+                        <option>Музыка</option>
+                        <option>Здоровье</option>
+                        <option>Учёба</option>
+                        <option>Другое</option>
+                    </select>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-7">
+                        <label class="form-label" for="subCost">Сумма за период (₽)</label>
+                        <input type="number" class="form-control" id="subCost" name="cost" placeholder="799"
+                               min="1" step="1" required>
+                        <div class="invalid-feedback">Введите сумму больше нуля.</div>
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label" for="subPeriod">Период оплаты</label>
+                        <select class="form-select" id="subPeriod" name="period">
+                            <option value="week">Неделя</option>
+                            <option value="month" selected>Месяц</option>
+                            <option value="quarter">3 месяца</option>
+                            <option value="year">Год</option>
+                            <option value="custom">Свой период…</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-text mb-3" id="costHint"></div>
+
+                <div class="mb-3 d-none" id="rangeBox">
+                    <label class="form-label" for="subRangeStart">Свой период оплаты: выберите даты в календаре</label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="date" class="form-control" id="subRangeStart" aria-label="Начало периода">
+                            <div class="form-text">Начало</div>
+                        </div>
+                        <div class="col-6">
+                            <input type="date" class="form-control" id="subRangeEnd" aria-label="Конец периода">
+                            <div class="form-text">Конец (включительно)</div>
+                            <div class="invalid-feedback">Конец периода не может быть раньше начала.</div>
+                        </div>
+                    </div>
+                    <div class="mt-2 d-flex gap-2 flex-wrap" id="rangePresets">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-days="14">2 недели</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-days="30">30 дней</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-days="45">45 дней</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-days="182">Полгода</button>
+                    </div>
+                    <div class="form-text" id="rangeInfo"></div>
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" role="switch" id="subTrial">
+                    <label class="form-check-label" for="subTrial">Бесплатный пробный период</label>
+                </div>
+
+                <div class="mb-3" id="trialBox">
+                    <label class="form-label" for="subTrialEnd">Бесплатно до (потом начнётся оплата)</label>
+                    <input type="date" class="form-control" id="subTrialEnd" name="trial_ends_at">
+                    <div class="invalid-feedback">Выберите дату окончания пробного периода.</div>
+                    <div class="mt-2 d-flex gap-2 flex-wrap" id="trialPresets">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-days="7">Неделя</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-days="14">2 недели</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-days="30">Месяц</button>
+                    </div>
+                </div>
+
+                <div class="mb-3" id="dateBox">
+                    <label class="form-label" for="subDate">Дата ближайшего списания</label>
+                    <input type="date" class="form-control" id="subDate" name="billing_date" required>
+                    <div class="invalid-feedback">Выберите дату.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="submit" class="btn btn-primary" id="subSaveBtn">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/subscriptions.js') }}"></script>
+{% endblock %}

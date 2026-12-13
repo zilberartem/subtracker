@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Дашборд — SubTracker{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Дашборд</h1>
+
+<div id="pageAlert" class="alert d-none" role="alert"></div>
+
+<!-- Главные показатели -->
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">В месяц</div>
+                <div class="kpi-value text-primary" id="monthTotal">—</div>
+                <small class="text-muted" id="trialNote"></small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi kpi-blue shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">В год</div>
+                <div class="kpi-value" id="yearTotal">—</div>
+                <small class="text-muted">если ничего не менять</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi kpi-red shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">Без активности</div>
+                <div class="kpi-value text-danger" id="unusedCount">—</div>
+                <small class="text-muted" id="unusedCost"></small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi kpi-amber shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">Возможная экономия</div>
+                <div class="kpi-value" id="savingsMonth">—</div>
+                <small class="text-muted" id="savingsYear"></small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">Потрачено за всё время</div>
+                <div class="h3 mb-0 mt-1" id="spentTotal">—</div>
+                <small class="text-muted">«подписочный долг»</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">Средняя цена использования</div>
+                <div class="h3 mb-0 mt-1" id="avgCostPerUse">—</div>
+                <small class="text-muted">траты за месяц ÷ все использования</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">Ближайшая оплата</div>
+                <div class="h3 mb-0 mt-1" id="nextPayment">—</div>
+                <small class="text-muted" id="nextPaymentNote"></small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Траты по категориям</h5>
+                <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+                <p class="text-muted d-none" id="categoryChartEmpty">Нет данных для графика.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Ближайшие оплаты (30 дней)</h5>
+                <ul class="list-group list-group-flush" id="upcoming"></ul>
+                <p class="text-muted d-none mb-0" id="upcomingEmpty">В ближайшие 30 дней списаний нет.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Цена одного использования</h5>
+                <p class="text-muted small mb-3">Чем выше столбик, тем дороже обходится каждое использование.</p>
+                <div class="chart-box"><canvas id="usageChart"></canvas></div>
+                <p class="text-muted d-none" id="usageChartEmpty">Пока нет отмеченных использований.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Кандидаты на отмену</h5>
+                <p class="text-muted small mb-3">Подписки, которыми не пользуются или пользуются редко.</p>
+                <ul class="list-group list-group-flush" id="candidates"></ul>
+                <p class="text-muted d-none" id="candidatesEmpty">Все подписки используются активно 🎉</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

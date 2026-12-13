@@ -1,0 +1,27 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Создать/обновить таблицы БД",
+            "type": "shell",
+            "command": "flask --app app init-db"
+        },
+        {
+            "label": "Пересоздать БД с нуля (данные удалятся!)",
+            "type": "shell",
+            "command": "flask --app app init-db --reset"
+        },
+        {
+            "label": "Тесты сервера (Python)",
+            "type": "shell",
+            "command": "python -m unittest tests.test_api -v",
+            "group": "test"
+        },
+        {
+            "label": "Тесты фронтенда (Node.js)",
+            "type": "shell",
+            "command": "node tests/unit.test.js",
+            "group": "test"
+        }
+    ]
+}

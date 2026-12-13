@@ -1,0 +1,14 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.production.example
+!.env.example
+instance/
+data/
+.git/
+.vscode/
+docs/
+tests/

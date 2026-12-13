@@ -1,0 +1,5 @@
+# Автоматический HTTPS (Let's Encrypt) для домена из переменной DOMAIN
+{$DOMAIN} {
+    encode gzip
+    reverse_proxy web:8000
+}

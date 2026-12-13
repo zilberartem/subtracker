@@ -1,0 +1,163 @@
+/* Фирменная зелёная тема «Кабачок».
+   Переменные переопределяют Bootstrap 5.3, прямые правила ниже — на случай, если переменная не сработает. */
+:root {
+    --brand: #1a7f45;
+    --brand-dark: #14663a;
+    --brand-soft: #e6f4ec;
+    --bs-primary: #1a7f45;
+    --bs-primary-rgb: 26, 127, 69;
+    --bs-link-color: #1a7f45;
+    --bs-link-color-rgb: 26, 127, 69;
+    --bs-link-hover-color: #14663a;
+    --bs-link-hover-color-rgb: 20, 102, 58;
+    --bs-focus-ring-color: rgba(26, 127, 69, .25);
+}
+a { color: var(--brand); }
+a:hover { color: var(--brand-dark); }
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { color: #1d2b22; }
+.text-primary { color: var(--brand) !important; }
+.bg-primary { background-color: var(--brand) !important; }
+.btn-primary {
+    --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand-dark); --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-active-bg: var(--brand-dark); --bs-btn-active-border-color: var(--brand-dark);
+    --bs-btn-disabled-bg: var(--brand); --bs-btn-disabled-border-color: var(--brand);
+    background-color: var(--brand); border-color: var(--brand); color: #fff; background-image: none;
+}
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background-color: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.btn-outline-primary {
+    --bs-btn-color: var(--brand); --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand); --bs-btn-hover-border-color: var(--brand); --bs-btn-active-bg: var(--brand);
+    color: var(--brand); border-color: var(--brand); background-image: none;
+}
+.btn-outline-primary:hover, .btn-outline-primary:focus { background-color: var(--brand); border-color: var(--brand); color: #fff; }
+.form-control:focus, .form-select:focus { border-color: #5fb985; box-shadow: 0 0 0 .2rem rgba(26, 127, 69, .2); }
+.form-check-input:checked { background-color: var(--brand); border-color: var(--brand); }
+.modal-title { color: var(--brand-dark); }
+
+/* Шапка */
+.navbar.bg-dark { background: linear-gradient(90deg, #12301f, #1a4a2c) !important; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.navbar .nav-link { border-radius: .5rem; padding: .4rem .8rem !important; margin: 0 .1rem; }
+.navbar .nav-link:hover { background: rgba(255, 255, 255, .12); }
+.navbar .nav-link.active { background: rgba(255, 255, 255, .2); color: #fff; font-weight: 600; }
+.table-dark { --bs-table-bg: #1a4a2c; --bs-table-border-color: #1a4a2c; }
+thead.table-dark th { background-color: #1a4a2c; }
+
+/* Крупные карточки показателей на дашборде */
+.card.kpi { border-left: 5px solid var(--brand); }
+.card.kpi.kpi-blue { border-left-color: #0d6efd; }
+.card.kpi.kpi-red { border-left-color: #dc3545; }
+.card.kpi.kpi-amber { border-left-color: #f0ad00; }
+.kpi .kpi-value { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.kpi-label { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: #6c757d; font-weight: 600; }
+
+/* Пустое состояние */
+.empty-state { text-align: center; padding: 2.5rem 1rem; color: #6c757d; }
+.empty-state .empty-icon { font-size: 3rem; line-height: 1; }
+.empty-state h3 { font-size: 1.25rem; margin: .8rem 0 .4rem; }
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.4rem;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+/* Лёгкий «подъём» только у карточек-плиток, а не у больших блоков с графиками и таблицами */
+.card.text-center:hover, .card.kpi:hover {
+    transform: translateY(-2px);
+    transition: 0.2s;
+}
+
+.table th {
+    font-weight: 600;
+}
+
+footer {
+    padding: 20px 0;
+}
+
+/* Контейнер для графиков Chart.js: фиксированная высота (так рекомендует документация Chart.js
+   для responsive-графиков; в настройках графиков стоит maintainAspectRatio: false) */
+.chart-box {
+    position: relative;
+    height: 320px;
+}
+
+/* Уведомления */
+.notif-menu { width: 360px; max-width: 92vw; }
+.notif-list { max-height: 380px; overflow-y: auto; }
+.notif-item { display: flex; gap: .75rem; padding: .75rem 1rem; border-bottom: 1px solid #eee; font-size: .9rem; }
+.notif-item:last-child { border-bottom: 0; }
+.notif-new { background: #fff8e1; }
+.notif-icon { font-size: 1.25rem; line-height: 1.2; }
+.notif-title { font-weight: 600; }
+.notif-text { color: #6c757d; }
+.badge-trial { background: #e7f1ff; color: #0a58ca; }
+
+/* Число использований в таблице: «рамка-поле», по клику редактируется прямо в строке */
+.usage-chip {
+    min-width: 2.4rem; padding: .15rem .55rem; text-align: center; font-weight: 600; font-size: 1rem;
+    color: inherit; background: #f1f3f5; border: 1px solid #ced4da; border-radius: .4rem; cursor: text;
+}
+.usage-chip:hover, .usage-chip:focus-visible { background: #e7f1ff; border-color: #86b7fe; outline: 0; }
+.usage-input {
+    width: 4.2rem; padding: .15rem .45rem; font-weight: 600; font-size: 1rem;
+    border: 2px solid #0d6efd; border-radius: .4rem; box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .2);
+}
+.usage-input.is-invalid { border-color: #dc3545; box-shadow: 0 0 0 .2rem rgba(220, 53, 69, .2); }
+
+/* Телефон: таблица подписок превращается в карточки */
+@media (max-width: 767.98px) {
+    .subs-table thead { display: none; }
+    .subs-table, .subs-table tbody { display: block; }
+    .subs-table tr {
+        display: block; margin-bottom: .9rem; padding: .6rem .9rem;
+        background: #fff; border: 1px solid #dee2e6; border-radius: .6rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+    }
+    .subs-table td {
+        display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        padding: .35rem 0; border: 0; background: transparent !important; text-align: right; white-space: normal !important;
+    }
+    .subs-table td[data-label]::before { content: attr(data-label); flex: 0 0 auto; color: #6c757d; font-size: .85rem; text-align: left; }
+    .subs-table td.sub-name { font-size: 1.15rem; justify-content: flex-start; }
+    .subs-table td.sub-actions { justify-content: flex-end; padding-top: .6rem; border-top: 1px solid #eee; margin-top: .3rem; }
+    .subs-table td.sub-empty { display: block; text-align: center; }
+}
+
+/* Бейджи категорий: цвет текста подобран так, чтобы контраст был не ниже 4.5:1 */
+.cat-badge { font-weight: 600; }
+.cat-fun    { background: #b02a37; color: #fff; }
+.cat-music  { background: #146c43; color: #fff; }
+.cat-health { background: #ffc107; color: #212529; }
+.cat-study  { background: #0b6a8f; color: #fff; }
+.cat-other  { background: #5c636a; color: #fff; }
+
+/* Панель поиска и сортировки */
+.subs-toolbar { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
+.subs-toolbar .form-control { max-width: 320px; }
+.subs-toolbar .form-select { max-width: 280px; }
+
+/* Чуть плотнее ячейки, чтобы все 8 столбцов помещались на ноутбуке */
+@media (min-width: 768px) {
+    .subs-table th, .subs-table td { padding-left: .45rem; padding-right: .45rem; }
+    .subs-table .btn-sm { padding: .2rem .4rem; }
+}
+
+/* Логотип-кабачок */
+.brand-icon { height: 1.5em; width: 1.5em; vertical-align: -.35em; }
+.empty-img { height: 4rem; width: 4rem; }
+
+/* Значение в ячейке — один блок (на телефоне он выравнивается вправо целиком) */
+@media (max-width: 767.98px) {
+    .subs-table .cell-val { text-align: right; }
+    .subs-table .cell-val .badge, .subs-table .cell-val .usage-chip { vertical-align: middle; }
+}
